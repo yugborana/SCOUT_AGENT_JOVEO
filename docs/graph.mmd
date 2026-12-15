@@ -1,0 +1,58 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	load_preferences(load_preferences)
+	intake(intake)
+	assess_request(assess_request)
+	ask_user(ask_user)
+	merge_answers(merge_answers)
+	plan_search(plan_search)
+	approve_plan(approve_plan)
+	fetch_agent(fetch_agent)
+	run_tools(run_tools)
+	dedupe_filter(dedupe_filter)
+	broaden_search(broaden_search)
+	write_insufficient_brief(write_insufficient_brief)
+	enrich_descriptions(enrich_descriptions)
+	analyse_batch(analyse_batch)
+	merge_analysis(merge_analysis)
+	compute_metrics(compute_metrics)
+	write_brief(write_brief)
+	validate_brief(validate_brief)
+	render(render)
+	save_preferences(save_preferences)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> load_preferences;
+	analyse_batch --> merge_analysis;
+	approve_plan --> fetch_agent;
+	ask_user --> merge_answers;
+	assess_request -.-> ask_user;
+	assess_request -.-> plan_search;
+	broaden_search --> fetch_agent;
+	compute_metrics --> write_brief;
+	dedupe_filter -.-> broaden_search;
+	dedupe_filter -.-> enrich_descriptions;
+	dedupe_filter -.-> write_insufficient_brief;
+	enrich_descriptions -.-> analyse_batch;
+	fetch_agent -.-> dedupe_filter;
+	fetch_agent -.-> run_tools;
+	intake -.-> assess_request;
+	intake -.-> render;
+	load_preferences --> intake;
+	merge_analysis --> compute_metrics;
+	merge_answers --> assess_request;
+	plan_search --> approve_plan;
+	render --> save_preferences;
+	run_tools --> fetch_agent;
+	validate_brief -.-> render;
+	validate_brief -.-> write_brief;
+	write_brief --> validate_brief;
+	write_insufficient_brief --> render;
+	save_preferences --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

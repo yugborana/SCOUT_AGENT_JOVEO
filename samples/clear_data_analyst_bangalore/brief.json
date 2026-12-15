@@ -1,0 +1,99 @@
+{
+  "summary": "The Bengaluru market shows solid demand for Data Analyst roles with 46 relevant postings analyzed. Salary data from 5 disclosed postings indicates a range of 7.0–16.0 LPA (median 14.5 LPA). Core technical requirements center on SQL (4 postings, 8.7%) alongside Power BI and Python (each 2 postings, 4.3%).",
+  "insights": [
+    {
+      "text": "46 postings were analyzed, reflecting high employer demand for Data Analysts in Bengaluru.",
+      "dimension": "demand",
+      "confidence": "High",
+      "n_postings": 46,
+      "metric_id": "demand_volume",
+      "evidence_ids": [
+        "5983734064 (https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=6f064740)",
+        "5969568911 (https://www.adzuna.in/details/5969568911?utm_medium=api&utm_source=6f064740)",
+        "5989783492 (https://www.adzuna.in/details/5989783492?utm_medium=api&utm_source=6f064740)"
+      ]
+    },
+    {
+      "text": "42 distinct employers are hiring, indicating a broad base of interest across companies.",
+      "dimension": "demand",
+      "confidence": "High",
+      "n_postings": 46,
+      "metric_id": "demand_employers",
+      "evidence_ids": [
+        "5983734064 (https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=6f064740)",
+        "6004070505 (https://www.adzuna.in/details/6004070505?utm_medium=api&utm_source=6f064740)"
+      ]
+    },
+    {
+      "text": "Salary disclosures from 5 postings (10.9% of total) show a band of 7.0–16.0 LPA with a median of 14.5 LPA.",
+      "dimension": "compensation",
+      "confidence": "Low",
+      "n_postings": 5,
+      "metric_id": "compensation_band",
+      "evidence_ids": [
+        "5987233012 (https://www.adzuna.in/details/5987233012?utm_medium=api&utm_source=6f064740)",
+        "5997996462 (https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=6f064740)",
+        "6003984280 (https://www.adzuna.in/details/6003984280?utm_medium=api&utm_source=6f064740)"
+      ]
+    },
+    {
+      "text": "SQL appears in 4 postings (8.7%), while Power BI and Python each appear in 2 postings (4.3%).",
+      "dimension": "skills",
+      "confidence": "Medium",
+      "n_postings": 46,
+      "metric_id": "skills_top",
+      "evidence_ids": [
+        "5983734064 (https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=6f064740)",
+        "6000805227 (https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=6f064740)",
+        "5993596793 (https://www.adzuna.in/details/5993596793?utm_medium=api&utm_source=6f064740)"
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "salary_band": {
+      "low": 700000.0,
+      "high": 1600000.0,
+      "median": 1450000.0,
+      "currency": "INR",
+      "period": "annual"
+    },
+    "top_skills": [
+      "SQL",
+      "Power BI",
+      "Python",
+      "DAX",
+      "Domo"
+    ],
+    "skill_categories": [
+      "Databases & SQL (4, 8.7%)",
+      "BI & Visualization (3, 6.5%)",
+      "Programming Languages (2, 4.3%)",
+      "Data Engineering & Cloud (1, 2.2%)"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "Adzuna rates the outlook as Competitive, reflecting strong employer demand rather than candidate supply."
+  },
+  "run_notes": {
+    "questions_and_answers": [],
+    "postings_fetched": 149,
+    "duplicates_removed": 31,
+    "postings_analysed": 46,
+    "salaries_disclosed": 5,
+    "predicted_salaries_excluded": 0,
+    "broadening_steps": [],
+    "sources": [
+      "Adzuna"
+    ],
+    "assumptions": [
+      "Adzuna descriptions are truncated snippets (median 500 chars); skill confidence capped at Medium."
+    ],
+    "errors": [],
+    "limitations": [
+      "Adzuna provides truncated description snippets, so skills may be undercounted.",
+      "Adzuna measures active job demand, not candidate talent supply."
+    ]
+  }
+}

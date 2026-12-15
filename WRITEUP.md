@@ -1,0 +1,27 @@
+# Technical Write-Up: Talent Market Scout Agent
+
+## 1. Architecture
+The Talent Market Scout Agent is built as an explicit LangGraph `StateGraph` (`src/scout/graph.py`) with a typed `ScoutState` (`TypedDict` + Pydantic v2 nested models). Using an explicit graph rather than a ReAct loop keeps every routing decision (`route_after_intake`, `route_after_assess`, `route_after_fetch`, `route_after_dedupe`, `route_after_validate`) inspectable and deterministic.
+
+Two architectural boundaries keep token usage and hallucinations low:
+- **`content_and_artifact` tool calling:** `search_jobs` returns only a compact summary (total matches, returned count, 5 sample titles) to `fetch_agent`, while full `JobPosting` objects are stored in `ScoutState.postings` via an immutable `merge_postings` reducer. This saves roughly 95% of Groq context tokens.
+- **Async parallel `Send` extraction + Python-only math:** Deduplicated postings are fanned out in batches of 25 via LangGraph's `Send` API (`max_concurrency=2`) to Gemini Flash-Lite (`analyse_batch`), using `ainvoke_structured` and an event-loop-safe `_AsyncRateLimiter` natively on the graph's async event loop. `operator.add` collects results into `merge_analysis`. All numbers—medians, P25/P75, skill percentages, confidence tags, and hiring outlook—are computed in pure Python (`src/scout/analysis/metrics.py`). `write_brief` receives only computed metrics, and `validate_brief` verifies every numeric token in prose against the metrics pool (rewriting once, then falling back to a deterministic template).
+
+Long-term user preferences (`currency`, `work_mode`) persist across `thread_id`s in `AsyncSqliteStore` (`src/scout/memory.py`), while per-run pause/resume checkpoints persist durably across server restarts via `AsyncSqliteSaver` (`scout_checkpoints.sqlite`), synced to Streamlit query params (`?thread_id=...`). Every LLM node (`intake`, `assess_request`, `merge_answers`, `plan_search`, `fetch_agent`, `broaden_search`, `analyse_batch`, `write_brief`) and HTTP client (`adzuna.py`, `ats_enrichment.py`, `metrics.py` FX lookup) is native `async def` + `httpx.AsyncClient`, so the entire graph executes end-to-end on a single async event loop (`ainvoke` / `astream`).
+
+To counter truncated Adzuna snippets, `enrich_descriptions` probes official public ATS JSON APIs (Greenhouse, Lever, Ashby — never scraping restricted HTML) before batching, and `merge_analysis` maps normalized skills into a semantic skill taxonomy (`Databases & SQL`, `Programming Languages`, `BI & Visualization`, `Data Engineering & Cloud`, `ML & Statistics`, `DevOps & Systems`, `Web & APIs`).
+
+## 2. Human-in-the-Loop
+The graph includes two `interrupt()` checkpoints resumed via `Command(resume=...)`:
+1. **Clarification (`assess_request` -> `ask_user` -> `merge_answers`):** Ambiguous inputs (e.g., `"Engineer, Texas"`) pause with 1–3 targeted questions, while clear inputs (e.g., `"Data Analyst, Bangalore"`) skip the pause. Crucially, question generation happens in `assess_request`, *before* `ask_user` calls `interrupt()`. Because LangGraph re-executes an interrupted node from its top upon resume, isolating `interrupt()` in `ask_user` prevents duplicate LLM calls. Clarification rounds are capped at 2 (`MAX_CLARIFY_ROUNDS`), and vague answers (`"any"`, `"not sure"`) fall back to stated defaults.
+2. **Search plan approval (`plan_search` -> `approve_plan`):** Before spending Adzuna quota, the user can review or edit `title_variants`, `location`, and `max_days_old` (validated via Pydantic `SearchPlan`), or bypass with `--auto-approve`.
+
+## 3. Failure Modes & Honest Limitations
+Real issues encountered and handled during development:
+- **Truncated Adzuna descriptions:** Live Adzuna payloads in India return ~500-character snippets rather than full job descriptions, causing skills to be undercounted (e.g., SQL appearing in ~7–9% of snippets). We cap skill confidence at `Medium` whenever median snippet length is `<= 550` chars and disclose this in `RunNotes`.
+- **Low salary disclosure & estimates:** In Bengaluru Data Analyst runs, only ~11% of postings disclosed non-predicted salaries. Adzuna's `salary_is_predicted` arrives as `"1"`/`1` and represents estimates rather than employer disclosures, so all predicted salaries are excluded and bands are suppressed below 5 disclosed postings.
+- **Metro-radius location matching:** Adzuna's `where` parameter searches a metro radius (e.g., querying `"Seattle"` returns nearby Bellevue/Redmond postings). We leave this as metro-area talent supply, though strict city-only briefs would require a `distance` parameter or post-filtering.
+- **Integration edge cases caught in testing:** `SqliteStore` raised `"cannot start a transaction within a transaction"` until SQLite was opened with `isolation_level=None`; `exa-py` 2.30 required `contents={"text": ...}` instead of `text=...`; and `merge_answers` needed a deterministic regex (`extract_days_window`) so timeframe clarifications like `"last 15 days"` reliably override the 30-day default.
+
+## 4. What's Next
+With more time, I would: (1) add multi-board aggregation across additional public job APIs beyond Adzuna and Greenhouse/Lever/Ashby; (2) incorporate regional cost-of-living and salary benchmarking context; (3) add structured observability/OpenTelemetry tracing per graph node and API call; and (4) add an automated offline fixture CI suite for all 10 failure modes.

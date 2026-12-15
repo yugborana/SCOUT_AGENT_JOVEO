@@ -1,0 +1,26 @@
+# Secrets and local environment
+.env
+.streamlit/secrets.toml
+
+# Virtual environments
+.venv/
+venv/
+
+# Python caches and test artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Local caches, databases, and generated outputs
+.cache/
+*.sqlite*
+outputs/
+
+# Assessment & internal planning docs (per AGENTS.md)
+*.pdf
+MASTER_PROMPT.md
+ROADMAP.md
+AGENTS.md
+Joveo_Talent_Agent_Assessment.md
+docs/LEARNING_NOTES.md
