@@ -86,6 +86,7 @@ async def broaden_search_node(
 
     broaden_count = state.get("broaden_count", 0)
     next_round = broaden_count + 1
+    exa_postings: dict[str, JobPosting] = {}
 
     if broaden_count == 0:
         # Broaden 1: widen date window 30 -> 60 days and add title synonyms.
@@ -109,7 +110,6 @@ async def broaden_search_node(
             wider_loc = ""
         new_plan = plan.model_copy(update={"location": wider_loc})
         loc_label = wider_loc if wider_loc else f"all of {plan.country.upper()}"
-        exa_postings: dict[str, JobPosting] = {}
         exa_note = ""
         if is_exa_enabled():
             exa_results = await asyncio.to_thread(

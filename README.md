@@ -134,6 +134,21 @@ streamlit run app/streamlit_app.py
 ```
 The UI supports request submission, clarifying-question pauses, search-plan editing/approval, live per-node progress streaming, SQLite preference visibility, JSON/Markdown downloads, and a 5-run/session quota guard.
 
+### Deploy to Streamlit Community Cloud
+1. Push this repository (public) to GitHub.
+2. Go to [share.streamlit.io](https://share.streamlit.io/), click **New app**, select your repo and branch (`main`), and set **Main file path** to `app/streamlit_app.py`.
+3. Under **Advanced settings → Secrets**, add:
+   ```toml
+   ADZUNA_APP_ID = "..."
+   ADZUNA_APP_KEY = "..."
+   GROQ_API_KEY = "..."
+   GOOGLE_API_KEY = "..."
+   # Optional:
+   # EXA_API_KEY = "..."
+   # ENABLE_EXA = "false"
+   ```
+4. Deploy — `app/streamlit_app.py` automatically syncs `st.secrets` into environment variables.
+
 ---
 
 ## Confidence Tags & Hiring Outlook Thresholds

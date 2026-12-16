@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 import uuid
 from pathlib import Path
@@ -19,6 +20,23 @@ from scout.graph import open_async_graph
 from scout.memory import aget_user_preferences, open_async_store
 
 MAX_RUNS_PER_SESSION = 5
+
+
+def _sync_streamlit_secrets() -> None:
+    """Copy Streamlit Cloud st.secrets into os.environ when .env is absent."""
+    try:
+        for key in (
+            "ADZUNA_APP_ID",
+            "ADZUNA_APP_KEY",
+            "GROQ_API_KEY",
+            "GOOGLE_API_KEY",
+            "EXA_API_KEY",
+            "ENABLE_EXA",
+        ):
+            if not os.getenv(key) and key in st.secrets:
+                os.environ[key] = str(st.secrets[key])
+    except Exception:
+        pass
 
 
 def _load_prefs(user_id: str) -> dict:
@@ -95,6 +113,7 @@ def _run_step(payload: dict | Command, thread_id: str) -> dict | None:
 
 def main() -> None:
     load_dotenv()
+    _sync_streamlit_secrets()
     st.set_page_config(page_title="Talent Market Scout", layout="wide")
     st.title("Talent Market Scout Agent")
     st.caption("Evidence-backed hiring market briefs powered by LangGraph, Adzuna, Groq, and Gemini.")

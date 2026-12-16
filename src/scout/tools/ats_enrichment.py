@@ -13,6 +13,7 @@ import html
 import json
 import logging
 import re
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -58,12 +59,11 @@ async def _cached_get_json(
     """Asynchronously fetch JSON from a public ATS API with disk caching."""
     digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:24]
     cache_file: Path = CACHE_DIR / "ats" / f"{digest}.json"
+    lock_ctx = cache_lock if cache_lock is not None else nullcontext()
+
     if use_cache and cache_file.exists():
         try:
-            if cache_lock is not None:
-                async with cache_lock:
-                    cached = json.loads(cache_file.read_text(encoding="utf-8"))
-            else:
+            async with lock_ctx:
                 cached = json.loads(cache_file.read_text(encoding="utf-8"))
             if isinstance(cached, dict) and cached.get("_not_found"):
                 return None
@@ -75,21 +75,13 @@ async def _cached_get_json(
         resp = await client.get(url)
         if resp.status_code != 200:
             if use_cache and resp.status_code == 404:
-                if cache_lock is not None:
-                    async with cache_lock:
-                        cache_file.parent.mkdir(parents=True, exist_ok=True)
-                        cache_file.write_text(json.dumps({"_not_found": True}), encoding="utf-8")
-                else:
+                async with lock_ctx:
                     cache_file.parent.mkdir(parents=True, exist_ok=True)
                     cache_file.write_text(json.dumps({"_not_found": True}), encoding="utf-8")
             return None
         data = resp.json()
         if use_cache:
-            if cache_lock is not None:
-                async with cache_lock:
-                    cache_file.parent.mkdir(parents=True, exist_ok=True)
-                    cache_file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-            else:
+            async with lock_ctx:
                 cache_file.parent.mkdir(parents=True, exist_ok=True)
                 cache_file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         return data

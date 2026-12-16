@@ -49,7 +49,11 @@ def _format_evidence(evidence_ids: list[str], postings: dict[str, Any]) -> list[
     return out
 
 
-def _build_deterministic_brief(state: ScoutState) -> MarketBrief:
+def _build_deterministic_brief(
+    state: ScoutState,
+    *,
+    extra_errors: list[str] | None = None,
+) -> MarketBrief:
     """Deterministic fallback template built 100% from computed Python metrics."""
     req = state.get("request")
     role = req.role if req else "Target Role"
@@ -73,9 +77,14 @@ def _build_deterministic_brief(state: ScoutState) -> MarketBrief:
         if 0 < analysed < MIN_RELEVANT_POSTINGS
         else ""
     )
+    lpa_note = (
+        f" ({sb['lpa_low']}–{sb['lpa_high']} LPA, median {sb['lpa_median']} LPA)"
+        if sb and sb.get("currency") == "INR" and "lpa_median" in sb
+        else ""
+    )
     pay_sentence = (
         f"Disclosed annual pay across {n_disclosed} postings has a median of "
-        f"{int(sb['median']):,} {sb['currency']} (middle 50%: {int(sb['low']):,}–{int(sb['high']):,})."
+        f"{int(sb['median']):,} {sb['currency']} (middle 50%: {int(sb['low']):,}–{int(sb['high']):,}){lpa_note}."
         if sb
         else f"Only {n_disclosed} posting(s) disclosed non-predicted pay, which is insufficient to publish a salary band."
     )
@@ -187,7 +196,7 @@ def _build_deterministic_brief(state: ScoutState) -> MarketBrief:
             broadening_steps=state.get("broaden_log") or [],
             sources=metrics.get("sources") or ["Adzuna"],
             assumptions=assumptions,
-            errors=state.get("errors") or [],
+            errors=[*(state.get("errors") or []), *(extra_errors or [])],
             limitations=limitations,
         ),
     )
@@ -326,9 +335,10 @@ def validate_brief_node(state: ScoutState) -> dict[str, Any]:
     logger.warning(msg)
     if attempts >= 2:
         # Second failure -> replace with deterministic template guaranteed to match metrics.
+        fallback_msg = f"{msg} (fell back to deterministic template)"
         return {
-            "brief": _build_deterministic_brief(state),
-            "errors": [f"{msg} (fell back to deterministic template)"],
+            "brief": _build_deterministic_brief(state, extra_errors=[fallback_msg]),
+            "errors": [fallback_msg],
         }
     return {"errors": [msg]}
 
