@@ -85,7 +85,7 @@ graph TD;
 
 ### 2. Install
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/yugborana/SCOUT_AGENT_JOVEO.git
 cd SCOUT_AGENT_JOVEO
 python -m venv .venv
 
@@ -186,7 +186,7 @@ All thresholds live in [`src/scout/config.py`](src/scout/config.py):
 ---
 
 ## Known Limitations
-- **Truncated snippets:** Adzuna returns ~500-character description snippets rather than full job descriptions, so skill counts understate true JD requirements.
+- **Truncated snippets:** Adzuna returns ~500-character description snippets rather than full job descriptions, so skill counts understate true JD requirements (public ATS enrichment recovers full JDs only when an employer uses Greenhouse, Lever, or Ashby).
 - **Low salary disclosure:** Many postings omit pay (especially in India), and predicted salaries are excluded, reducing compensation sample sizes.
 - **Limited country coverage:** Only supported Adzuna countries (`in`, `us`, `gb`, `ca`, `au`, `de`, `sg`) are queried.
 - **Metro-radius matching:** Adzuna's `where` parameter searches a geographic radius around cities (e.g., `"Seattle"` includes nearby Bellevue/Redmond).
